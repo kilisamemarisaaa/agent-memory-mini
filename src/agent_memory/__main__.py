@@ -119,9 +119,6 @@ def cmd_recall(args) -> int:
     if not _validate_limit(args.limit):
         print("error: --limit must be a positive integer", file=sys.stderr)
         return 2
-    if args.days is not None and args.days < 1:
-        print("error: --days must be a positive integer", file=sys.stderr)
-        return 2
     after = before = None
     if args.after:
         after = _parse_date(args.after, "--after")
