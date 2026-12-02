@@ -796,3 +796,21 @@ def test_cli_count_session_and_tag_filters(tmp_path):
     result = _run(tmp_path, "count", "--session", "home", "--tag", "auth")
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout) == {"count": 0}
+
+@pytest.mark.parametrize("command", ["list", "summary"])
+@pytest.mark.parametrize("days", [0, -1])
+def test_cli_days_rejects_nonpositive_values(tmp_path, command, days):
+    result = _run(tmp_path, command, "--days", str(days))
+    assert result.returncode == 2
+    assert result.stderr.strip() == "error: --days must be a positive integer"
+
+
+def test_cli_list_and_summary_accept_positive_days(tmp_path):
+    saved = _run(tmp_path, "remember", "recent note")
+    assert saved.returncode == 0, saved.stderr
+    listed = _run(tmp_path, "list", "--days", "1")
+    assert listed.returncode == 0, listed.stderr
+    assert [note["text"] for note in json.loads(listed.stdout)] == ["recent note"]
+    summary = _run(tmp_path, "summary", "--days", "1")
+    assert summary.returncode == 0, summary.stderr
+    assert json.loads(summary.stdout)["total"] == 1
